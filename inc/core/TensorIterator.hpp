@@ -15,6 +15,26 @@ namespace tensor
     enum class IterationKind { ELEMENT_WISE, REDUCTION, MATMUL, COPY };
     enum class Direction { FORWARD, BACKWARD };
 
+    /* Matmul plan Types*/
+
+    struct MatrixLayout {
+        size_t stride_row = 0;
+        size_t stride_col = 0;
+        size_t stride_batch = 0;
+    };
+
+    struct MatmulPlan {
+        size_t M = 0;
+        size_t N = 0;
+        size_t K = 0;
+        size_t batch = 0;
+
+        MatrixLayout a;
+        MatrixLayout b;
+        MatrixLayout c;
+    };
+
+
     class TensorIterator {
     private: 
 
@@ -58,16 +78,19 @@ namespace tensor
 
         // ---------- Matmul operations data members ----------
 
-        size_t m_ = 0;
-        size_t n_ = 0;
-        size_t k_ = 0;
+        // size_t m_ = 0;
+        // size_t n_ = 0;
+        // size_t k_ = 0;
 
-        bool trans_a_ = false;
-        bool trans_b_ = false;
+        // bool trans_a_ = false;
+        // bool trans_b_ = false;
 
-        int64_t batch_stride_a_ = 0;
-        int64_t batch_stride_b_ = 0;
-        int64_t batch_stride_out_ = 0;
+        // int64_t batch_stride_a_ = 0;
+        // int64_t batch_stride_b_ = 0;
+        // int64_t batch_stride_out_ = 0;
+
+        std::optional<MatmulPlan> matmul_plan_ = std::nullopt;
+        void build_matmul_plan_();
 
 
         // -------------------------------------------------- METADATA VALIDATION --------------------------------------------------
