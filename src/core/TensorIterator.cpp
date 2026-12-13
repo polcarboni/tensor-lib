@@ -1095,6 +1095,8 @@ namespace tensor
     bool TensorIterator::get_keepdims() const       { return keepdims_; }
     bool TensorIterator::get_is_broadcasted() const { return is_broadcasted_; }
 
+    const MatmulPlan& TensorIterator::get_matmul_plan() const { return matmul_plan_.value(); }
+
     bool TensorIterator::get_contiguous_along_reduced_axes() const { return contiguous_along_reduced_axes_; }
     int  TensorIterator::get_num_reduced_axes() const              { return num_reduced_axes_; }
     std::optional<std::vector<bool>> TensorIterator::get_is_reduced_dim() const { return is_reduced_dim_; }

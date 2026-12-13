@@ -7,11 +7,11 @@
 
 namespace {
     template <typename T>
-    void matmul_naive(const MatMulPlan& p, const T* A, const T* B, T* C) {
+    void matmul_naive(const tensor::MatmulPlan& p, const T* A, const T* B, T* C) {
         for (size_t n = 0; n < p.batch; ++n) {
-            const T* a = A + n * p.a.batch_stride;
-            const T* b = B + n * p.b.batch_stride;
-            T*       c = C + n * p.c.batch_stride;
+            const T* a = A + n * p.a.stride_batch;
+            const T* b = B + n * p.b.stride_batch;
+            T*       c = C + n * p.c.stride_batch;
 
             for (size_t i = 0; i < p.M; ++i) {
                 for (size_t j = 0; j < p.N; ++j) {
@@ -33,7 +33,7 @@ namespace tensor::ops {
     void MatMul::cpu(TensorIterator& iter)
     {
         const auto dtype = iter.get_common_dtype();
-        const MatmulPlan& plan = iter.matmul_plan();
+        const MatmulPlan& plan = iter.get_matmul_plan();
 
         DISPATCH_FLOAT_TYPES(dtype, "matmul_cpu", ([&] {
             const scalar_t* A = iter.input_ptr<scalar_t>(0);

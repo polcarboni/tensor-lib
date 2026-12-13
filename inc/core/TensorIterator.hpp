@@ -287,6 +287,8 @@ namespace tensor
         bool get_scalar();
         bool get_keepdims() const;
         bool get_is_broadcasted() const;
+        
+        const MatmulPlan& get_matmul_plan() const;
 
         bool get_contiguous_along_reduced_axes() const;
         int  get_num_reduced_axes() const;
