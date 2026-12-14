@@ -871,12 +871,15 @@ namespace tensor
     std::vector<bool> TensorIterator::compute_merge_decision_elementwise_(std::vector<std::vector<size_t>>& shapes,
                                                                           std::vector<std::vector<size_t>>& strides)
     {
+        // shapes = [inputs..., outputs...]: the iteration space is the output shape.
+        const size_t out_idx = inputs_.size();
+
         // Rank 0/1: no dimensions that can be merged.
-        if (shapes.empty() || shapes[0].size() <= 1) {
+        if (shapes.size() <= out_idx || shapes[out_idx].size() <= 1) {
             throw std::runtime_error("TensorIterator: Rank 0/1 operator have no dimensions to coalesce.");
         }
 
-        const auto& common_shape = shapes[0];
+        const auto& common_shape = shapes[out_idx];
         size_t num_dims = common_shape.size();
         size_t num_tensors = strides.size();
 
@@ -1037,8 +1040,12 @@ namespace tensor
         try
         {
             std::vector<bool> merge_decision = compute_merge_decision_<Op>(shapes, strides);
-            auto new_common_shape  = apply_merge_to_shape_  (shapes[0], merge_decision);
-            auto new_strides       = apply_merge_to_strides_(strides,   merge_decision);
+
+            // Element-wise: the iteration space is the output shape (after the inputs).
+            // Other kinds keep using the first shape.
+            const size_t space_idx = (Op::iter_kind() == IterationKind::ELEMENT_WISE) ? inputs_.size() : 0;
+            auto new_common_shape  = apply_merge_to_shape_  (shapes[space_idx], merge_decision);
+            auto new_strides       = apply_merge_to_strides_(strides,           merge_decision);
             
             strides = std::move(new_strides);
             
@@ -1203,12 +1210,16 @@ namespace tensor
             return std::accumulate(shape.begin(), shape.end(), size_t(1), std::multiplies<size_t>{});
         };
 
-        if constexpr (Op::iter_kind() == IterationKind::ELEMENT_WISE ||
-                      Op::iter_kind() == IterationKind::COPY) {
-            
-            // Check: the number of elements is based on teh shape of the output.
+        if constexpr (Op::iter_kind() == IterationKind::ELEMENT_WISE) {
+
+            // The number of elements is based on the shape of the output:
             // each element of the output is computed by an operation (an element).
-            
+            // broadcasted_shapes_ = [inputs..., outputs...]
+
+            return shape_numel(broadcasted_shapes_[inputs_.size()]);
+        }
+
+        else if constexpr (Op::iter_kind() == IterationKind::COPY) {
             return shape_numel(broadcasted_shapes_[0]);
         }
 
@@ -1377,6 +1388,12 @@ namespace tensor
         
         // TODO: wrong API. The reduction requires another arg. CHANGE THIS
         coalesce_dimensions_<Op>(broadcasted_shapes_, broadcasted_strides_);
+
+        // Element-wise: the iteration space is the (possibly merged) output shape.
+        // shape_ was computed above, before broadcasted_shapes_ existed.
+        if constexpr (Op::iter_kind() == IterationKind::ELEMENT_WISE) {
+            shape_ = broadcasted_shapes_[inputs_.size()];
+        }
 
         numel_ = compute_numel_<Op>(broadcasted_strides_);
         ndim_  = compute_ndim_<Op>(broadcasted_strides_);
