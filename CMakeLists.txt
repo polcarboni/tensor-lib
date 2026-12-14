@@ -50,12 +50,12 @@ if (ENABLE_SIMD)
 endif()
 
 if(ENABLE_CUDA)
-    add_compile_definitions(USE_CUDA)  # Find a proper way
     include(CheckLanguage)
     check_language(CUDA)
 
     if(CMAKE_CUDA_COMPILER)
         enable_language(CUDA)
+        add_compile_definitions(USE_CUDA)
         set(CMAKE_CUDA_STANDARD 17)
         set(CMAKE_CUDA_STANDARD_REQUIRED ON)
         set(CMAKE_CUDA_ARCHITECTURES native)

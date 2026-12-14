@@ -7,7 +7,7 @@ add_executable(core_unit_tests
 target_link_libraries(core_unit_tests
     PRIVATE
     Catch2::Catch2WithMain
-    tensor_core)
+    tensor_lib)
 
 catch_discover_tests(core_unit_tests PROPERTIES
     LABELS "unit")
