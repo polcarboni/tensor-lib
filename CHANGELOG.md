@@ -23,6 +23,7 @@ First tagged release. It covers the tensor core and elementwise ops; matmul and 
 ### Fixed
 - Test executables now link against `tensor_lib`, so they build with CUDA enabled.
 - `USE_CUDA` is defined only when a CUDA compiler is found.
+- CPU binary ops crashed or computed the wrong number of elements when broadcasting operands of different shapes.
 
 ### Known limitations
 - `matmul` throws `std::logic_error`; it is not implemented yet.
@@ -34,4 +35,3 @@ First tagged release. It covers the tensor core and elementwise ops; matmul and 
 
 [Unreleased]: https://github.com/polcarboni/tensor-lib/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/polcarboni/tensor-lib/releases/tag/v0.1.0
-Two things to check before you commit it (same as before): whether the binary exp is really a power function (then call it pow), and whether broadcasting is tested.
