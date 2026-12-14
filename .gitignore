@@ -1,4 +1,8 @@
 build/
+build-cpu/
+build-cuda/
+build-head/
+build-cuda.log
 bin/
 .cache/
 CLAUDE.md
