@@ -550,9 +550,12 @@ namespace tensor {
     // ------------------------------------------------------------------------------------------------------
 
     TensorImpl TensorImpl::matmul(const TensorImpl& other) const {
-        return ops::dispatch_matmul<ops::MatMul>(
-            const_cast<TensorImpl&>(*this),
-            const_cast<TensorImpl&>(other));
+        (void)other;
+        throw std::logic_error("matmul: not implemented in tensor-lib 0.1.0");
+        
+        // return ops::dispatch_matmul<ops::MatMul>(
+        //     const_cast<TensorImpl&>(*this),
+        //     const_cast<TensorImpl&>(other));
     }
 
     // =============================================================================================================  

@@ -46,18 +46,20 @@ namespace tensor
         
         // ---------------------------------- GRAD ACCESSORS ---------------------------------- 
         
-        bool requires_grad() const;
-        void set_requires_grad(bool r);
+        // Autograd is not part of 0.1.0. Re-enable together with AutogradEngine::backward.
 
-        void backward(const Tensor& gradient, bool retain_graph = false, bool create_graph = false);
-        Tensor grad() const;
-        void set_grad(Tensor grad);
+        // bool requires_grad() const;
+        // void set_requires_grad(bool r);
 
-        std::shared_ptr<Node> grad_fn() const;
-        void set_grad_fn(std::shared_ptr<Node> fn);
+        // void backward(const Tensor& gradient, bool retain_graph = false, bool create_graph = false);
+        // Tensor grad() const;
+        // void set_grad(Tensor grad);
 
-        bool is_leaf() const;
-        uint32_t output_nr() const;
+        // std::shared_ptr<Node> grad_fn() const;
+        // void set_grad_fn(std::shared_ptr<Node> fn);
+
+        // bool is_leaf() const;
+        // uint32_t output_nr() const;
 
 
         // ------------------------------------------------------------------------------------------------------
